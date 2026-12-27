@@ -1129,6 +1129,7 @@
     phone: document.getElementById('nc-phone'),
     adminNome: document.getElementById('nc-admin-nome'),
     adminEmail: document.getElementById('nc-admin-email'),
+    assinatura: document.getElementById('nc-assinatura'),
     plano: document.getElementById('nc-plano')
   };
   // Um campo por plano. Toda empresa nova nasce com o CRM ativo (a rota
@@ -1247,7 +1248,9 @@
       email: ncFields.email.value.trim() || undefined,
       phone: ncFields.phone.value.trim() || undefined,
       adminNome: ncFields.adminNome.value.trim(),
-      adminEmail: ncFields.adminEmail.value.trim()
+      adminEmail: ncFields.adminEmail.value.trim(),
+      // Só vai quando é "sim": a API liga o padrão certo da "Volta ao funil".
+      vendeAssinatura: ncFields.assinatura.value === 'sim' || undefined
     };
     // Remove os campos opcionais vazios em vez de mandar string vazia —
     // a rota trata undefined como "não informado" (zod .optional()).
