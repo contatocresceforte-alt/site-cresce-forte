@@ -59,7 +59,7 @@
   // lojista, na aba Pagamentos do Catálogo. O banco ainda aceita o valor
   // 'PREMIUM' (migration 0064 do CRM); quem estiver gravado assim aparece e
   // conta como PRO (`comoPlanoAtual`), como o Catálogo o lê.
-  var PLANO_LABELS = { '': 'Sem plano', BASICO: 'Básico', PRO: 'PRO' };
+  var PLANO_LABELS = { '': 'Sem plano', BASICO: 'Básico', PRO: 'PRO', EXPANSAO: 'Expansão' };
   var PLANO_OPTIONS = ['BASICO', 'PRO'];
   function comoPlanoAtual(valor) { return valor === 'PREMIUM' ? 'PRO' : valor; }
 
@@ -75,7 +75,7 @@
   // do plano aparece, ao lado do botão.
   var PLANOS = {
     plano_catalogo: { nome: 'Catálogo', rotuloLista: 'Catálogo', servico: 'catalogo', noBanco: true, aviso: avisoPlanoCatalogo },
-    plano_crm: { nome: 'CRM', rotuloLista: 'CRM', servico: 'crm', noBanco: true, aviso: avisoPlanoCrm }
+    plano_crm: { nome: 'CRM', rotuloLista: 'CRM', servico: 'crm', noBanco: true, aviso: avisoPlanoCrm, opcoes: ['BASICO', 'PRO', 'EXPANSAO'] }
   };
   var COLUNAS_PLANO = Object.keys(PLANOS);
   function planoNoBanco(coluna) { return PLANOS[coluna].noBanco; }
@@ -89,41 +89,68 @@
   // os cartões da seção Planos e o aviso da troca de plano.
   var PLANOS_CRM = {
     BASICO: {
-      nome: 'Básico', preco: 149,
-      desc: 'Pra quem tá começando a organizar o atendimento',
-      limites: ['1 atendente', '1 número de WhatsApp', '500 contatos'],
+      nome: 'Básico', preco: 149.99,
+      desc: 'Para organizar o atendimento da loja',
+      limites: ['2 pessoas', '1 número de WhatsApp', '1.000 contatos', '1 funil', '100 usos do Copiloto por mês'],
       recursos: [
-        { t: 'Caixa de entrada (Atendimentos)', on: true },
-        { t: 'Funil de vendas (1 funil)', on: true },
-        { t: 'Etiquetas e respostas rápidas', on: true },
-        { t: 'Catálogo de produtos', on: true },
-        { t: 'Respostas automáticas', on: true },
-        { t: 'Múltiplos funis', on: false },
-        { t: 'Automações (Construtor)', on: false },
-        { t: 'Agente de IA', on: false },
-        { t: 'Painel com desempenho da equipe', on: false },
-        { t: 'Integração Instagram / TikTok / Nuvemshop', on: false }
+        { t: 'Conversas do WhatsApp com filtros e etiquetas', on: true },
+        { t: 'Respostas rápidas, Pix e produtos na conversa', on: true },
+        { t: 'Vendas e números do Painel', on: true },
+        { t: 'IA que responde o cliente', on: false },
+        { t: 'Automações, chatbots e follow-up', on: false },
+        { t: 'Parabéns e pedido de avaliação automáticos', on: false },
+        { t: 'Setores, comissão, metas e desempenho da equipe', on: false },
+        { t: 'Disparo em massa', on: false }
       ]
     },
     PRO: {
-      nome: 'Pro', preco: 249,
-      desc: 'Pra equipe que quer vender mais e automatizar',
-      limites: ['Até 5 atendentes', '3 números de WhatsApp', 'Contatos ilimitados'],
+      nome: 'Pro', preco: 349.99,
+      desc: 'Para vender mais com IA e automações',
+      limites: ['4 pessoas', '1 número de WhatsApp (extra à parte)', 'Contatos e funis ilimitados', '1.500 respostas da IA aos clientes por mês', '1.000 usos do Copiloto e das ajudas da IA por mês'],
       recursos: [
-        { t: 'Caixa de entrada (Atendimentos)', on: true },
-        { t: 'Funis ilimitados', on: true },
-        { t: 'Etiquetas e respostas rápidas', on: true },
-        { t: 'Catálogo de produtos', on: true },
-        { t: 'Respostas automáticas', on: true },
-        { t: 'Chatbots ilimitados (fluxos)', on: true },
-        { t: 'Automações (Construtor completo)', on: true },
-        { t: 'Agente de IA', on: true },
-        { t: 'Painel com desempenho da equipe', on: true },
-        { t: 'Integração Instagram / TikTok / Nuvemshop', on: true },
+        { t: 'Conversas do WhatsApp com filtros e etiquetas', on: true },
+        { t: 'Respostas rápidas, Pix e produtos na conversa', on: true },
+        { t: 'Vendas e números do Painel', on: true },
+        { t: 'IA que responde o cliente', on: true },
+        { t: 'Automações, chatbots e follow-up', on: true },
+        { t: 'Parabéns e pedido de avaliação automáticos', on: true },
+        { t: 'Setores, comissão, metas e desempenho da equipe', on: true },
+        { t: 'Disparo em massa', on: true },
+        { t: 'Várias lojas', on: false },
+        { t: 'Auditor de qualidade do atendimento', on: false }
+      ]
+    },
+    EXPANSAO: {
+      nome: 'Expansão', preco: 649.99,
+      desc: 'Para quem tem mais de uma loja ou número',
+      limites: ['6 pessoas por loja', '2 lojas (extra à parte)', '1 número por loja + 1 extra na conta', '5.000 respostas da IA aos clientes por mês', '4.000 usos do Copiloto e das ajudas da IA por mês'],
+      recursos: [
+        { t: 'Conversas do WhatsApp com filtros e etiquetas', on: true },
+        { t: 'Respostas rápidas, Pix e produtos na conversa', on: true },
+        { t: 'Vendas e números do Painel', on: true },
+        { t: 'IA que responde o cliente', on: true },
+        { t: 'Automações, chatbots e follow-up', on: true },
+        { t: 'Parabéns e pedido de avaliação automáticos', on: true },
+        { t: 'Setores, comissão, metas e desempenho da equipe', on: true },
+        { t: 'Disparo em massa', on: true },
+        { t: 'Várias lojas', on: true },
+        { t: 'Auditor de qualidade do atendimento', on: true },
         { t: 'Suporte prioritário', on: true }
       ]
     }
   };
+  // O que a Cresce Forte libera a mais para uma empresa (companies.limite_*,
+  // migrations 0089 e 0091 do CRM). Vazio = o número do plano. Quem cobra é a
+  // API do CRM (apps/api/src/lib/planoCrm.js).
+  var LIMITES_CRM = [
+    { coluna: 'limite_atendentes', nome: 'Pessoas', max: 500, plano: { BASICO: 2, PRO: 4, EXPANSAO: 6 } },
+    { coluna: 'limite_numeros', nome: 'Números', max: 50, plano: { BASICO: 1, PRO: 1, EXPANSAO: 1 } },
+    { coluna: 'limite_lojas', nome: 'Lojas', max: 100, plano: { BASICO: 1, PRO: 1, EXPANSAO: 2 } },
+    { coluna: 'limite_ia_cliente', nome: 'Respostas da IA/mês', max: 1000000, plano: { BASICO: 0, PRO: 1500, EXPANSAO: 5000 } },
+    { coluna: 'limite_ia_equipe', nome: 'Copiloto/mês', max: 1000000, plano: { BASICO: 100, PRO: 1000, EXPANSAO: 4000 } }
+  ];
+  var COLUNAS_LIMITE = LIMITES_CRM.map(function (l) { return l.coluna; });
+  var limitesNoBanco = false;
   function recursosCrm(plano, on) {
     return plano.recursos.filter(function (r) { return r.on === on; }).map(function (r) { return r.t; });
   }
@@ -136,7 +163,8 @@
     var n = PLANOS_CRM[novo];
     var a = PLANOS_CRM[planoAtual];
     if (!n) return '';
-    var aviso = '\n\nCRM ' + n.nome + ' (' + precoCrm(n) + '). Limites passam a: ' + n.limites.join(', ') + '.';
+    var aviso = (a ? '\n\nOs extras liberados voltam aos números do plano novo. Pessoas, lojas e números que passarem do limite continuam até serem retirados.' : '') +
+      '\n\nCRM ' + n.nome + ' (' + precoCrm(n) + '). Limites passam a: ' + n.limites.join(', ') + '.';
     if (a && n.preco < a.preco) {
       var perde = recursosCrm(n, false);
       if (perde.length) aviso += '\nPerde: ' + perde.join(', ') + '.';
@@ -290,13 +318,14 @@
   if (cartoesCrmEl) {
     cartoesCrmEl.appendChild(cartaoCrm('CRM ' + PLANOS_CRM.BASICO.nome, '', 'conta-crm-basico', PLANOS_CRM.BASICO));
     cartoesCrmEl.appendChild(cartaoCrm('CRM ' + PLANOS_CRM.PRO.nome, 'sa-plano-pro', 'conta-crm-pro', PLANOS_CRM.PRO));
+    cartoesCrmEl.appendChild(cartaoCrm('CRM ' + PLANOS_CRM.EXPANSAO.nome, '', 'conta-crm-expansao', PLANOS_CRM.EXPANSAO));
     cartoesCrmEl.appendChild(cartaoCrm('CRM sem plano', 'sa-plano-sem', 'conta-crm-sem', null));
   }
 
   function atualizaContagemDePlanos() {
     var frase = function (n) { return n === 1 ? '1 empresa neste plano' : n + ' empresas neste plano'; };
     function contar(coluna) {
-      var conta = { BASICO: 0, PRO: 0, SEM: 0 };
+      var conta = { BASICO: 0, PRO: 0, EXPANSAO: 0, SEM: 0 };
       todasEmpresas.forEach(function (c) {
         if (!c[coluna]) conta.SEM += 1;
         else if (conta[c[coluna]] !== undefined) conta[c[coluna]] += 1;
@@ -315,6 +344,7 @@
     var crm = contar('plano_crm');
     escreve('conta-crm-basico', 'plano_crm', frase(crm.BASICO));
     escreve('conta-crm-pro', 'plano_crm', frase(crm.PRO));
+    escreve('conta-crm-expansao', 'plano_crm', frase(crm.EXPANSAO));
     escreve('conta-crm-sem', 'plano_crm', crm.SEM === 1 ? '1 empresa' : crm.SEM + ' empresas');
   }
 
@@ -392,7 +422,7 @@
     // tira da consulta a coluna que faltou (o PostgREST a nomeia na mensagem;
     // sem nome, tira todas as de plano) e carrega a lista sem aquela parte,
     // em vez de quebrar a tela.
-    var colunas = COLUNAS_PLANO.slice();
+    var colunas = COLUNAS_PLANO.concat(COLUNAS_LIMITE);
     var result;
     for (;;) {
       result = await supabase
@@ -402,9 +432,12 @@
       if (!result.error || result.error.code !== '42703' || !colunas.length) break;
       var mensagem = String(result.error.message || '');
       var faltou = colunas.filter(function (coluna) { return mensagem.indexOf(coluna) >= 0; });
+      // Faltou um limite: a 0091 não está no banco, saem todos de uma vez.
+      if (faltou.some(function (coluna) { return COLUNAS_LIMITE.indexOf(coluna) >= 0; })) faltou = COLUNAS_LIMITE;
       colunas = faltou.length ? colunas.filter(function (coluna) { return faltou.indexOf(coluna) < 0; }) : [];
     }
     if (!result.error) {
+      limitesNoBanco = COLUNAS_LIMITE.every(function (coluna) { return colunas.indexOf(coluna) >= 0; });
       COLUNAS_PLANO.forEach(function (coluna) { PLANOS[coluna].noBanco = colunas.indexOf(coluna) >= 0; });
     }
     atualizaCampoDePlano();
@@ -648,7 +681,7 @@
       escolha.selected = true;
       select.appendChild(escolha);
     }
-    PLANO_OPTIONS.forEach(function (value) {
+    (cfg.opcoes || PLANO_OPTIONS).forEach(function (value) {
       var opt = document.createElement('option');
       opt.value = value;
       opt.textContent = formatPlano(value);
@@ -705,6 +738,67 @@
     });
 
     return row;
+  }
+
+  // Extras do CRM: um campo por limite, um Salvar. Campo vazio volta ao plano.
+  function buildLimitesRow(company, companyLabel) {
+    var form = document.createElement('form');
+    form.className = 'cf-plano-row cf-limites-row';
+    var titulo = document.createElement('span');
+    titulo.className = 'cf-plano-rotulo';
+    titulo.textContent = 'Extras liberados (vazio = o do plano)';
+    form.appendChild(titulo);
+    var campos = LIMITES_CRM.map(function (l) {
+      var rotulo = document.createElement('label');
+      rotulo.className = 'cf-limite';
+      rotulo.textContent = l.nome;
+      var campo = document.createElement('input');
+      campo.type = 'number';
+      campo.min = l.coluna.indexOf('limite_ia') === 0 ? '0' : '1';
+      campo.max = String(l.max);
+      campo.step = '1';
+      campo.value = company[l.coluna] == null ? '' : String(company[l.coluna]);
+      var doPlano = l.plano[company.plano_crm];
+      campo.placeholder = doPlano == null ? '—' : String(doPlano);
+      campo.setAttribute('aria-label', l.nome + ' liberados para ' + companyLabel);
+      rotulo.appendChild(campo);
+      form.appendChild(rotulo);
+      return campo;
+    });
+    var salvar = document.createElement('button');
+    salvar.type = 'submit';
+    salvar.className = 'cf-status-select';
+    salvar.textContent = 'Salvar extras';
+    form.appendChild(salvar);
+    var msg = document.createElement('span');
+    msg.className = 'cf-status-msg';
+    msg.setAttribute('role', 'status');
+    msg.setAttribute('aria-live', 'polite');
+    msg.hidden = true;
+    form.appendChild(msg);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var mudanca = {}, frases = [];
+      LIMITES_CRM.forEach(function (l, i) {
+        var novo = campos[i].value === '' ? null : Number(campos[i].value);
+        if (novo === (company[l.coluna] == null ? null : company[l.coluna])) return;
+        mudanca[l.coluna] = novo;
+        frases.push(l.nome + ': ' + (novo == null ? 'o do plano' : novo.toLocaleString('pt-BR')));
+      });
+      if (!frases.length) return;
+      if (!window.confirm('Mudar os extras de ' + companyLabel + '?\n\n' + frases.join('\n'))) return;
+      salvar.disabled = true;
+      supabase.from('companies').update(mudanca).eq('id', company.id).select('id').then(function (result) {
+        salvar.disabled = false;
+        var falhou = result.error || !result.data || !result.data.length; // sem linha = a RLS barrou calada
+        if (falhou) console.error('Erro ao gravar os extras do CRM:', result.error || 'nenhuma linha afetada (RLS?)');
+        else Object.keys(mudanca).forEach(function (k) { company[k] = mudanca[k]; });
+        msg.textContent = falhou ? 'Erro ao salvar. Nada foi alterado.' : 'Salvo. Vale em até 1 minuto.';
+        msg.className = 'cf-status-msg ' + (falhou ? 'cf-status-msg-error' : 'cf-status-msg-ok');
+        msg.hidden = false;
+      });
+    });
+    return form;
   }
 
   // Várias lojas do mesmo dono (fase 3): grupo e "aguardando liberação" vêm
@@ -1032,6 +1126,7 @@
     if (coluna && planoNoBanco(coluna)) {
       row.className += ' cf-service-row-com-plano';
       row.appendChild(buildPlanoRow(company, company.trade_name || company.legal_name || 'empresa sem nome', coluna));
+      if (coluna === 'plano_crm' && limitesNoBanco) row.appendChild(buildLimitesRow(company, company.trade_name || company.legal_name || 'empresa sem nome'));
     }
 
     var msgEl = document.createElement('span');
