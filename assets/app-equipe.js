@@ -1,5 +1,5 @@
 // assets/app-equipe.js — tela "Equipe" do /app/ (pedido do Alain, 28/09): o
-// administrador escolhe quais serviços (CRM, Catálogo) cada pessoa da empresa
+// administrador escolhe quais serviços (CRM, Catálogo, Supermercado) cada pessoa da empresa
 // usa. Quem guarda e fiscaliza a regra é o CRM (cargo restrito,
 // apps/api/src/lib/permissoes.js, e o Catálogo lê o mesmo cargo); esta tela só
 // traduz caixa marcada em abas + catalogAccess. Carrega antes de app.js, que
@@ -11,6 +11,19 @@
   var ABAS = ['atendimentos', 'funil', 'automacoes', 'contatos', 'painel', 'config'];
   var ROTULOS = { crm: 'CRM', catalogo: 'Catálogo' };
   var PRAZO_MS = 15000;
+
+  // Caixas da tela, a partir dos serviços ligados na empresa. O Catálogo de
+  // Supermercado usa a mesma chave do Catálogo (catalog.access): os dois são
+  // uma caixa só, com o nome do que a empresa tem.
+  function caixasDe(servicos) {
+    var tem = {};
+    servicos.forEach(function (s) { tem[s.key] = true; });
+    var rotulo = tem.catalogo && tem.supermercado ? 'Catálogo e Supermercado' : tem.supermercado ? 'Supermercado' : ROTULOS.catalogo;
+    var caixas = [];
+    if (tem.crm) { caixas.push({ chave: 'crm', rotulo: ROTULOS.crm }); }
+    if (tem.catalogo || tem.supermercado) { caixas.push({ chave: 'catalogo', rotulo: rotulo }); }
+    return caixas;
+  }
 
   function el(tag, classe, texto) {
     var e = document.createElement(tag);
@@ -64,7 +77,8 @@
     });
   }
 
-  function linha(opcoes, pessoa, chaves) {
+  function linha(opcoes, pessoa, lista) {
+    var chaves = lista.map(function (c) { return c.chave; });
     var row = el('div', 'cf-equipe-row');
     var info = el('div', 'cf-equipe-info');
     info.appendChild(el('span', 'cf-equipe-nome', pessoa.nome));
@@ -98,7 +112,8 @@
           ? 'Pelo menos um serviço fica ligado. Para tirar todo o acesso, desative a pessoa no CRM.' : '';
       });
     }
-    chaves.forEach(function (k) {
+    lista.forEach(function (c) {
+      var k = c.chave;
       var id = 'cf-eq-' + pessoa.id + '-' + k;
       var caixa = el('input');
       caixa.type = 'checkbox';
@@ -106,7 +121,7 @@
       var rotulo = el('label', 'cf-equipe-check');
       rotulo.htmlFor = id;
       rotulo.appendChild(caixa);
-      rotulo.appendChild(document.createTextNode(ROTULOS[k]));
+      rotulo.appendChild(document.createTextNode(c.rotulo));
       servicos.appendChild(rotulo);
       caixas[k] = caixa;
       caixa.addEventListener('change', function () {
@@ -144,7 +159,7 @@
     lista.appendChild(el('p', 'cf-equipe-aviso', 'Carregando a equipe...'));
     area.appendChild(lista);
 
-    var chaves = opcoes.servicos.map(function (s) { return s.key; }).filter(function (k) { return ROTULOS[k]; });
+    var caixas = caixasDe(opcoes.servicos);
     chamar(opcoes, 'GET', '/v1/atendentes').then(function (b) {
       var pessoas = (b && b.dados) || [];
       lista.textContent = '';
@@ -152,7 +167,7 @@
         lista.appendChild(el('p', 'cf-equipe-aviso', 'Ninguém na equipe ainda. Convide pelo CRM, em Configurações → Equipe.'));
         return;
       }
-      pessoas.forEach(function (p) { lista.appendChild(linha(opcoes, p, chaves)); });
+      pessoas.forEach(function (p) { lista.appendChild(linha(opcoes, p, caixas)); });
     }).catch(function (e) {
       lista.textContent = '';
       lista.appendChild(el('p', 'cf-equipe-aviso cf-equipe-erro', e.message));
